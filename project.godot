@@ -5,6 +5,7 @@ config/name="VOIDFALL"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="A neon sci-fi survival roguelite."
+config/icon="res://icon.svg"
 
 [autoload]
 Profile="*res://scripts/profile.gd"
