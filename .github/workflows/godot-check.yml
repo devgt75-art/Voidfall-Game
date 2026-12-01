@@ -27,10 +27,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install matching Godot Android export templates and configure SDK paths
+      - name: Install curl, matching Godot Android export templates and configure SDK paths
         shell: bash
         run: |
           set -euxo pipefail
+          if ! command -v curl >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y --no-install-recommends curl
+          fi
+          command -v curl
           TEMPLATE_VERSION="4.3.stable"
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/$TEMPLATE_VERSION"
           mkdir -p "$TEMPLATE_DIR" /tmp/godot-templates
@@ -44,7 +49,7 @@ jobs:
             cp -a /tmp/godot-templates/. "$TEMPLATE_DIR/"
           fi
           JAVA_BIN="$(readlink -f "$(command -v java)")"
-          JAVA_HOME="\${JAVA_BIN%/bin/java}"
+          JAVA_HOME="${JAVA_BIN%/bin/java}"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
