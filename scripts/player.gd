@@ -1,4 +1,5 @@
 extends CharacterBody2D
+class_name VoidfallPlayer
 
 signal died
 
@@ -79,7 +80,7 @@ func _shoot_nearest() -> void:
             best = distance
             nearest = node
     if is_instance_valid(nearest):
-        var shot: Area2D = PROJECTILE.new()
+        var shot: VoidfallProjectile = PROJECTILE.new()
         shot.global_position = global_position
         shot.direction = global_position.direction_to(nearest.global_position)
         shot.damage = damage
