@@ -35,10 +35,10 @@ func _build_ui() -> void:
     var root := VBoxContainer.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.add_theme_constant_override("separation",16)
-    root.add_theme_constant_override("margin_top",300)
-    root.add_theme_constant_override("margin_left",42)
-    root.add_theme_constant_override("margin_right",42)
-    root.add_theme_constant_override("margin_bottom",40)
+    root.offset_left = 42.0
+    root.offset_right = -42.0
+    root.offset_top = 300.0
+    root.offset_bottom = -40.0
     add_child(root)
     var title := Label.new()
     title.text = "VOIDFALL"
