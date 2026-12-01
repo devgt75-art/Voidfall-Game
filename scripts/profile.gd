@@ -56,9 +56,12 @@ func save_profile() -> void:
 
 func upgrade_level(upgrade_id: String) -> int:
     match upgrade_id:
-        "damage": return damage_level
-        "vitality": return vitality_level
-        "rate": return rate_level
+        "damage":
+            return damage_level
+        "vitality":
+            return vitality_level
+        "rate":
+            return rate_level
     return 0
 
 func upgrade_cost(upgrade_id: String) -> int:
@@ -73,9 +76,14 @@ func purchase_upgrade(upgrade_id: String) -> bool:
         return false
     credits -= cost
     match upgrade_id:
-        "damage": damage_level += 1
-        "vitality": vitality_level += 1
-        "rate": rate_level += 1
-        _: return false
+        "damage":
+            damage_level += 1
+        "vitality":
+            vitality_level += 1
+        "rate":
+            rate_level += 1
+        _:
+            credits += cost
+            return false
     save_profile()
     return true
