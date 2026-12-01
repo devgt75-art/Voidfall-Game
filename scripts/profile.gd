@@ -26,7 +26,7 @@ func load_profile() -> void:
 func record_run(run_score: int, run_kills: int, run_time: float) -> void:
     total_runs += 1
     total_kills += run_kills
-    credits += maxi(0, run_kills / 2)
+    credits += maxi(0, int(run_kills / 2.0))
     best_score = maxi(best_score, run_score)
     best_kills = maxi(best_kills, run_kills)
     best_time = maxf(best_time, run_time)
