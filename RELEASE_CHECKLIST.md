@@ -27,4 +27,4 @@ This repository is a development build. Do not upload it to a store until every 
 - [ ] Check store-specific policies and listing requirements immediately before submission.
 
 ## Release gate
-A successful GitHub workflow is only a project smoke test. It is not proof of device compatibility, a signed release binary, store approval, or commercial readiness.
+A successful GitHub workflow confirms only the automated smoke test and debug export. It is not proof of device compatibility, a signed release binary, store approval, or commercial readiness.
