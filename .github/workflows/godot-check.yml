@@ -61,13 +61,6 @@ jobs:
           EOF
       - name: Import project resources
         run: godot --headless --editor --path . --quit
-      - name: Install Android build template
-        shell: bash
-        timeout-minutes: 3
-        run: |
-          set -euxo pipefail
-          godot --headless --editor --path . --install-android-build-template --quit
-          test -f android/build/build.gradle || test -f android/build/build.gradle.kts
       - name: Prepare temporary Android debug signing key
         run: |
           mkdir -p ~/.android
