@@ -64,6 +64,9 @@ func _build_ui() -> void:
     var play := _make_button("ENTER THE VOID",true)
     play.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/game.tscn"))
     root.add_child(play)
+    var hangar := _make_button("HANGAR  //  PERMANENT UPGRADES",false)
+    hangar.pressed.connect(_show_hangar)
+    root.add_child(hangar)
     var how := _make_button("HOW TO PLAY",false)
     how.pressed.connect(_show_help)
     root.add_child(how)
@@ -100,3 +103,57 @@ func _show_help() -> void:
     dialog.dialog_text = "DRAG anywhere to move. Your weapon automatically targets the nearest enemy. Defeat enemies to collect energy, level up and choose upgrades. Each wave gets more dangerous. Your best score and career stats are saved on this device."
     add_child(dialog)
     dialog.popup_centered()
+
+func _show_hangar() -> void:
+    var window := Window.new()
+    window.title = "VOIDFALL  //  HANGAR"
+    window.size = Vector2i(620,560)
+    window.min_size = Vector2i(500,500)
+    window.transient = true
+    window.exclusive = true
+    window.close_requested.connect(window.queue_free)
+    add_child(window)
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    margin.add_theme_constant_override("margin_left",22)
+    margin.add_theme_constant_override("margin_right",22)
+    margin.add_theme_constant_override("margin_top",20)
+    margin.add_theme_constant_override("margin_bottom",20)
+    window.add_child(margin)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation",14)
+    margin.add_child(column)
+    var credits := Label.new()
+    credits.text = "AVAILABLE CREDITS: %d" % Profile.credits
+    credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    credits.add_theme_font_size_override("font_size",22)
+    credits.add_theme_color_override("font_color",Color("#70eaff"))
+    column.add_child(credits)
+    _add_hangar_upgrade(column,window,credits,"damage","WEAPON CALIBRATION","Increase permanent weapon damage by 0.25")
+    _add_hangar_upgrade(column,window,credits,"vitality","REINFORCED CORE","Increase starting maximum health by 10")
+    _add_hangar_upgrade(column,window,credits,"rate","RAPID FIRE CIRCUIT","Permanently reduce weapon delay")
+    var note := Label.new()
+    note.text = "Earn credits by eliminating enemies. Each upgrade can reach level 10."
+    note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    note.add_theme_font_size_override("font_size",13)
+    note.add_theme_color_override("font_color",Color("#aaa3ce"))
+    column.add_child(note)
+
+func _add_hangar_upgrade(parent: VBoxContainer, window: Window, credits_label: Label, upgrade_id: String, title: String, description: String) -> void:
+    var current_level := Profile.upgrade_level(upgrade_id)
+    var cost := Profile.upgrade_cost(upgrade_id)
+    var button := Button.new()
+    button.text = "%s  //  LV %d/10\n%s\nCOST: %d CREDITS" % [title,current_level,description,cost]
+    button.custom_minimum_size = Vector2(0,104)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.disabled = current_level >= 10 or Profile.credits < cost
+    button.add_theme_font_size_override("font_size",15)
+    button.pressed.connect(func():
+        if Profile.purchase_upgrade(upgrade_id):
+            window.queue_free()
+            call_deferred("_show_hangar")
+        else:
+            credits_label.text = "NOT ENOUGH CREDITS — PLAY MORE RUNS"
+    )
+    parent.add_child(button)
