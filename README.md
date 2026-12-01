@@ -11,6 +11,7 @@ A portrait-mode, offline 2D sci-fi survival roguelite built with Godot 4.
 - Four selectable level-up upgrades: repair, weapon damage, fire rate and maximum health
 - Pause, defeat, retry and return-to-menu flows
 - Local career save: best score, best kills, best survival time, total runs, total kills and credits
+- Hangar economy with three permanent upgrade tracks and 10 levels each
 - Original SVG launcher icon
 - GitHub Actions headless project smoke-test workflow
 
