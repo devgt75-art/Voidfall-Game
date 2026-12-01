@@ -13,6 +13,7 @@ VOIDFALL is a fast, portrait-mode sci-fi survival arena. Move through the battle
 - Automatic nearest-target combat
 - Escalating enemy waves
 - Four upgrade paths to shape each run
+- A hangar with permanent weapon, health and fire-rate upgrades
 - Local best-score and career-stat tracking
 - Offline single-player gameplay
 
