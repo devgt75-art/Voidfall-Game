@@ -7,7 +7,7 @@ VOIDFALL is an offline single-player game.
 ## Information and storage
 The game does not ask for your name, email address, phone number, precise location, contacts, photos, or other personal information. It does not include advertising, analytics, account registration, or online multiplayer services.
 
-The game stores gameplay progress such as best score, total runs, total eliminations, and earned credits locally on your device using Godot's user data storage. This information is used only to preserve your progress. It is not transmitted to the developer.
+The game stores gameplay progress such as best score, total runs, total eliminations, earned credits, permanent upgrade levels, and the sound preference locally on your device using Godot's user data storage. This information is used only to preserve your progress. It is not transmitted to the developer.
 
 ## Sharing
 The game does not sell, rent, or share personal information. The current version has no third-party advertising or analytics SDKs.
