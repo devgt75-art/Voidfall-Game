@@ -86,6 +86,8 @@ func _make_hud() -> void:
     info.add_theme_font_size_override("font_size",16)
     column.add_child(info)
     hp_bar = _bar(Color("#ff477e"))
+    hp_bar.max_value = player.max_health
+    hp_bar.value = player.health
     column.add_child(hp_bar)
     xp_bar = _bar(Color("#45dfff"))
     xp_bar.max_value = next_xp
@@ -147,6 +149,7 @@ func _enemy_killed() -> void:
         return
     kills += 1
     score += 10 + int(elapsed / 30.0)
+    AudioManager.play_kill()
     xp += 1
     xp_bar.value = xp
     if xp >= next_xp:
@@ -159,6 +162,7 @@ func _enemy_killed() -> void:
 func _show_level_up() -> void:
     paused = true
     get_tree().paused = true
+    AudioManager.play_level_up()
     upgrade_layer = CanvasLayer.new()
     upgrade_layer.process_mode = Node.PROCESS_MODE_ALWAYS
     upgrade_layer.layer = 20
