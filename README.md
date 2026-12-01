@@ -19,6 +19,9 @@ A portrait-mode, offline 2D sci-fi survival roguelite built with Godot 4.
 ## Open the project
 Open this folder in Godot 4.3 or a compatible later Godot 4 release. Main scene: `res://scenes/main_menu.tscn`.
 
+## Automated validation and APK
+Every push to `main` starts the [Godot project check workflow](.github/workflows/godot-check.yml). It runs a headless project import, a gameplay smoke test, and an Android debug APK export. Open the repository's **Actions** tab to see whether each job passed. The `voidfall-debug-apk` artifact is available only when the Android export job succeeds.
+
 ## Android export
 See [Android export guide](docs/ANDROID_EXPORT.md). A signed release requires a configured Android toolchain and a private release keystore. Never commit signing credentials.
 
