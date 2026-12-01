@@ -14,7 +14,7 @@ A portrait-mode, offline 2D sci-fi survival roguelite built with Godot 4.
 - Hangar economy with three permanent upgrade tracks and 10 levels each
 - Original procedural sound effects with a saved sound on/off setting
 - Original SVG launcher icon
-- GitHub Actions headless project smoke-test workflow
+- GitHub Actions headless gameplay smoke test and Android debug APK artifact workflow
 
 ## Open the project
 Open this folder in Godot 4.3 or a compatible later Godot 4 release. Main scene: `res://scenes/main_menu.tscn`.
