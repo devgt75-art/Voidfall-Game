@@ -68,6 +68,9 @@ func _build_ui() -> void:
     var hangar := _make_button("HANGAR  //  PERMANENT UPGRADES",false)
     hangar.pressed.connect(_show_hangar)
     root.add_child(hangar)
+    var records := _make_button("CAREER RECORDS",false)
+    records.pressed.connect(_show_records)
+    root.add_child(records)
     var how := _make_button("HOW TO PLAY",false)
     how.pressed.connect(_show_help)
     root.add_child(how)
@@ -168,3 +171,12 @@ func _add_hangar_upgrade(parent: VBoxContainer, window: Window, credits_label: L
             credits_label.text = "NOT ENOUGH CREDITS — PLAY MORE RUNS"
     )
     parent.add_child(button)
+
+func _show_records() -> void:
+    var dialog := AcceptDialog.new()
+    dialog.title = "VOIDFALL  //  CAREER RECORDS"
+    var best_minutes := int(Profile.best_time / 60.0)
+    var best_seconds := int(Profile.best_time) % 60
+    dialog.dialog_text = "BEST SCORE: %d\nBEST ELIMINATIONS: %d\nLONGEST SURVIVAL: %02d:%02d\nTOTAL RUNS: %d\nTOTAL ELIMINATIONS: %d\nCREDITS: %d\n\nPERMANENT SYSTEMS\nWEAPON: %d/10   CORE: %d/10   RAPID FIRE: %d/10" % [Profile.best_score,Profile.best_kills,best_minutes,best_seconds,Profile.total_runs,Profile.total_kills,Profile.credits,Profile.damage_level,Profile.vitality_level,Profile.rate_level]
+    add_child(dialog)
+    dialog.popup_centered()
