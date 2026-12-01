@@ -27,6 +27,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install matching Godot Android export templates and configure SDK paths
+        shell: bash
+        run: |
+          set -euxo pipefail
+          TEMPLATE_VERSION="4.3.stable"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/$TEMPLATE_VERSION"
+          mkdir -p "$TEMPLATE_DIR" /tmp/godot-templates
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" \
+            --output /tmp/godot-export-templates.tpz
+          unzip -q /tmp/godot-export-templates.tpz -d /tmp/godot-templates
+          if [ -d /tmp/godot-templates/templates ]; then
+            cp -a /tmp/godot-templates/templates/. "$TEMPLATE_DIR/"
+          else
+            cp -a /tmp/godot-templates/. "$TEMPLATE_DIR/"
+          fi
+          JAVA_BIN="$(readlink -f "$(command -v java)")"
+          JAVA_HOME="\${JAVA_BIN%/bin/java}"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          EOF
       - name: Import project resources
         run: godot --headless --editor --path . --quit
       - name: Prepare temporary Android debug signing key
@@ -36,6 +62,9 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android" \
           godot --headless --path . --export-debug "Android" build/voidfall-debug.apk
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
