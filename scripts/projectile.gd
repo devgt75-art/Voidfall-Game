@@ -1,4 +1,5 @@
 extends Area2D
+class_name VoidfallProjectile
 
 var direction := Vector2.RIGHT
 var speed := 620.0
