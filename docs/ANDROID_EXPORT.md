@@ -4,7 +4,7 @@
 2. For a signed store release, open the project in Godot 4.x on a computer with the Android build toolchain configured. A phone-only workflow cannot safely create your private release keystore or verify the final release on a device.
 3. Install the export templates matching the exact Godot editor version.
 4. Configure the Android SDK, JDK and debug keystore in Editor Settings.
-5. Open **Project → Export**, add an Android preset, and set a permanent package identifier such as `com.yourstudio.voidfall`.
+5. Open **Project → Export**, add an Android preset, and confirm the package identifier `com.devgt75.voidfall` in the included preset (change it before the first store release if you prefer another ID).
 6. Enable ARM64 (and ARMv7 only if required by the intended device range). Keep the orientation portrait.
 7. For a store release, create a private release keystore and keep its file and passwords outside this repository. Back them up securely.
 8. Export a signed release APK for direct testing, or an AAB if the target store requires it.
