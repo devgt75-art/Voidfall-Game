@@ -12,6 +12,7 @@ A portrait-mode, offline 2D sci-fi survival roguelite built with Godot 4.
 - Pause, defeat, retry and return-to-menu flows
 - Local career save: best score, best kills, best survival time, total runs, total kills and credits
 - Hangar economy with three permanent upgrade tracks and 10 levels each
+- Original procedural sound effects with a saved sound on/off setting
 - Original SVG launcher icon
 - GitHub Actions headless project smoke-test workflow
 
