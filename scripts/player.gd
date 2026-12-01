@@ -88,11 +88,13 @@ func _shoot_nearest() -> void:
         shot.direction = global_position.direction_to(nearest.global_position)
         shot.damage = damage
         get_parent().add_child(shot)
+        AudioManager.play_shoot()
 
 func take_damage(amount: float) -> void:
     if invulnerable > 0.0 or dead:
         return
     health = maxf(0.0, health - amount)
+    AudioManager.play_hit()
     invulnerable = 0.72
     if health <= 0.0:
         dead = true
