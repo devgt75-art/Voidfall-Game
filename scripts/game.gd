@@ -21,6 +21,10 @@ var info: Label
 var pause_button: Button
 var upgrade_layer: CanvasLayer
 var pause_layer: CanvasLayer
+var current_wave := 1
+var boss_spawned_wave := 0
+var boss_health_bar: ProgressBar
+var arena_time := 0.0
 
 func _ready() -> void:
     randomize()
@@ -39,6 +43,11 @@ func _process(delta: float) -> void:
     if paused or game_finished or not is_instance_valid(player):
         return
     elapsed += delta
+    arena_time += delta
+    var new_wave := 1 + int(elapsed / 35.0)
+    if new_wave != current_wave:
+        current_wave = new_wave
+        _announce_wave()
     spawn_timer -= delta
     if spawn_timer <= 0.0:
         _spawn_enemy()
@@ -46,22 +55,57 @@ func _process(delta: float) -> void:
     enemies = enemies.filter(func(enemy): return is_instance_valid(enemy))
     hp_bar.value = player.health
     xp_bar.value = xp
-    info.text = "WAVE %02d     KILLS %03d     LV %02d" % [1 + int(elapsed / 35.0), kills, level]
+    info.text = "WAVE %02d     KILLS %03d     LV %02d" % [current_wave, kills, level]
+    if is_instance_valid(boss_health_bar):
+        var active_boss := _get_active_boss()
+        boss_health_bar.visible = is_instance_valid(active_boss)
+        if is_instance_valid(active_boss):
+            boss_health_bar.max_value = active_boss.max_health
+            boss_health_bar.value = active_boss.health
     queue_redraw()
 
 func _draw() -> void:
-    draw_rect(Rect2(Vector2.ZERO, Vector2(720,1280)), Color("#08051a"))
+    draw_rect(Rect2(Vector2.ZERO, Vector2(720,1280)), Color("#070616"))
+    var grid_color := Color(0.20,0.15,0.42,0.10)
     for x in range(0, 721, 60):
-        draw_line(Vector2(x,0), Vector2(x,1280), Color(0.20,0.15,0.42,0.13), 1.0)
+        draw_line(Vector2(x,0), Vector2(x,1280), grid_color, 1.0)
     for y in range(0, 1281, 60):
-        draw_line(Vector2(0,y), Vector2(720,y), Color(0.20,0.15,0.42,0.13), 1.0)
+        draw_line(Vector2(0,y), Vector2(720,y), grid_color, 1.0)
+    for i in range(42):
+        var px := fposmod(float(i * 173) + sin(arena_time * 0.4 + float(i)) * 18.0, 720.0)
+        var py := fposmod(float(i * 307) + arena_time * (8.0 + float(i % 5) * 3.0), 1280.0)
+        var twinkle := 0.25 + 0.35 * absf(sin(arena_time * 1.8 + float(i)))
+        draw_circle(Vector2(px,py), 1.0 + float(i % 3) * 0.5, Color(0.30,0.82,1.0,twinkle))
     for x in range(0, 721, 180):
         for y in range(0, 1281, 180):
-            draw_circle(Vector2(x,y), 2.0, Color(0.18,0.72,0.95,0.28))
+            draw_circle(Vector2(x,y), 2.0, Color(0.18,0.72,0.95,0.22))
     draw_rect(Rect2(10,142,700,1), Color(0.38,0.22,0.72,0.3))
+    draw_arc(Vector2(360,650), 250.0 + sin(arena_time) * 5.0, 0.0, TAU, 96, Color(0.24,0.14,0.48,0.10), 2.0)
 
 func _make_arena() -> void:
     pass
+
+func _announce_wave() -> void:
+    AudioManager.play_level_up()
+    var banner := Label.new()
+    banner.text = "WAVE %02d" % current_wave
+    banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    banner.position = Vector2(0,520)
+    banner.size = Vector2(720,90)
+    banner.add_theme_font_size_override("font_size",42)
+    banner.add_theme_color_override("font_color",Color("#70eaff"))
+    banner.add_theme_color_override("font_shadow_color",Color("#7d39ff"))
+    banner.add_theme_constant_override("shadow_offset_y",4)
+    hud.add_child(banner)
+    var tween := create_tween()
+    tween.tween_property(banner,"modulate:a",0.0,1.8).set_delay(0.35)
+    tween.tween_callback(banner.queue_free)
+
+func _get_active_boss() -> VoidfallEnemy:
+    for enemy in enemies:
+        if is_instance_valid(enemy) and enemy.is_boss:
+            return enemy
+    return null
 
 func _make_hud() -> void:
     hud = CanvasLayer.new()
@@ -92,6 +136,11 @@ func _make_hud() -> void:
     xp_bar = _bar(Color("#45dfff"))
     xp_bar.max_value = next_xp
     column.add_child(xp_bar)
+    boss_health_bar = _bar(Color("#ffb347"))
+    boss_health_bar.position = Vector2(70,140)
+    boss_health_bar.size = Vector2(580,12)
+    boss_health_bar.visible = false
+    hud.add_child(boss_health_bar)
     pause_button = Button.new()
     pause_button.text = "Ⅱ"
     pause_button.position = Vector2(620,150)
@@ -128,6 +177,18 @@ func _spawn_enemy() -> void:
     if not is_instance_valid(player) or game_finished:
         return
     var enemy: VoidfallEnemy = ENEMY_SCRIPT.new()
+    var boss_wave := current_wave % 5 == 0 and boss_spawned_wave != current_wave
+    if boss_wave:
+        enemy.configure_boss(current_wave)
+        boss_spawned_wave = current_wave
+    else:
+        var roll := randf()
+        if roll < 0.20:
+            enemy.configure_type("runner", current_wave)
+        elif roll < 0.38:
+            enemy.configure_type("tank", current_wave)
+        else:
+            enemy.configure_type("stalker", current_wave)
     var side := randi_range(0,3)
     var spawn_position := Vector2.ZERO
     match side:
@@ -137,9 +198,8 @@ func _spawn_enemy() -> void:
         3: spawn_position = Vector2(-35,randf_range(170,1210))
     enemy.position = spawn_position
     enemy.target = player
-    enemy.speed = randf_range(68.0,96.0) + minf(elapsed * 0.42,92.0)
-    enemy.health = 2.0 + floor(elapsed / 48.0)
-    enemy.contact_damage = 10.0 + minf(elapsed * 0.08,12.0)
+    if not enemy.is_boss:
+        enemy.speed += minf(elapsed * 0.20,55.0)
     enemy.died.connect(_enemy_killed)
     add_child(enemy)
     enemies.append(enemy)
