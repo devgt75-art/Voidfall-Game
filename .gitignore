@@ -1,0 +1,9 @@
+.godot/
+build/
+.export/
+*.keystore
+*.jks
+android/build/
+android/.gradle/
+.DS_Store
+Thumbs.db
