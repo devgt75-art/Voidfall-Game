@@ -5,7 +5,9 @@ func _initialize() -> void:
 
 func _run_smoke_test() -> void:
     await process_frame
-    AudioManager.set_enabled(false)
+    var audio_manager: Node = root.get_node_or_null("AudioManager")
+    if audio_manager != null:
+        audio_manager.call("set_enabled", false)
     var packed_scene: PackedScene = load("res://scenes/game.tscn")
     if packed_scene == null:
         push_error("Could not load game scene.")
