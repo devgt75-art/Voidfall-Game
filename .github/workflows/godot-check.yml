@@ -70,7 +70,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore" \
           GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android" \
-          godot --headless --path . --export-debug "Android" build/voidfall-debug.apk
+          godot --headless --path . --install-android-build-template --export-debug "Android" build/voidfall-debug.apk
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
