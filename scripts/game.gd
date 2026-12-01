@@ -167,6 +167,7 @@ func _show_level_up() -> void:
     panel.set_anchors_preset(Control.PRESET_CENTER)
     panel.position = Vector2(-285,-260)
     panel.custom_minimum_size = Vector2(570,520)
+    panel.size = Vector2(570,520)
     var panel_style := StyleBoxFlat.new()
     panel_style.bg_color = Color("#100d2b")
     panel_style.border_color = Color("#8b5cff")
@@ -249,6 +250,7 @@ func _show_pause_overlay() -> void:
     column.set_anchors_preset(Control.PRESET_CENTER)
     column.position = Vector2(-190,-120)
     column.custom_minimum_size = Vector2(380,240)
+    column.size = Vector2(380,240)
     shade.add_child(column)
     var title := Label.new()
     title.text = "PAUSED"
@@ -294,6 +296,7 @@ func _game_over() -> void:
     column.set_anchors_preset(Control.PRESET_CENTER)
     column.position = Vector2(-245,-210)
     column.custom_minimum_size = Vector2(490,420)
+    column.size = Vector2(490,420)
     column.add_theme_constant_override("separation",18)
     shade.add_child(column)
     var title := Label.new()
