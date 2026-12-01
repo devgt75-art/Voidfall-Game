@@ -17,5 +17,5 @@ jobs:
         uses: actions/checkout@v4
       - name: Import project resources
         run: godot --headless --editor --path . --quit
-      - name: Launch project smoke test
-        run: godot --headless --path . --quit-after 5
+      - name: Run gameplay smoke test
+        run: godot --headless --path . --script res://tests/smoke_test.gd
