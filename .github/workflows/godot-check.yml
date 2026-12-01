@@ -62,6 +62,7 @@ jobs:
       - name: Import project resources
         run: godot --headless --editor --path . --quit
       - name: Install Android build template
+        shell: bash
         timeout-minutes: 3
         run: |
           set -euxo pipefail
