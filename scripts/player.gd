@@ -1,15 +1,19 @@
 extends CharacterBody2D
 
 signal died
+
 const PROJECTILE = preload("res://scripts/projectile.gd")
 var speed := 300.0
 var max_health := 100.0
 var health := 100.0
+var damage := 1.0
+var fire_interval := 0.48
 var fire_timer := 0.0
 var touch_target := Vector2.ZERO
 var dragging := false
 var invulnerable := 0.0
 var facing := 1.0
+var dead := false
 
 func _ready() -> void:
     collision_layer = 1
@@ -21,22 +25,33 @@ func _ready() -> void:
     add_child(shape)
 
 func _physics_process(delta: float) -> void:
-    var direction := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+    if dead:
+        return
+    var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    if Input.is_key_pressed(KEY_A):
+        direction.x -= 1.0
+    if Input.is_key_pressed(KEY_D):
+        direction.x += 1.0
+    if Input.is_key_pressed(KEY_W):
+        direction.y -= 1.0
+    if Input.is_key_pressed(KEY_S):
+        direction.y += 1.0
     if dragging:
         direction = global_position.direction_to(touch_target)
-        if global_position.distance_to(touch_target) < 12:
+        if global_position.distance_to(touch_target) < 12.0:
             direction = Vector2.ZERO
+    direction = direction.normalized()
     velocity = direction * speed
-    if direction.x != 0:
+    if direction.x != 0.0:
         facing = signf(direction.x)
     move_and_slide()
-    position.x = clampf(position.x, 25, 695)
-    position.y = clampf(position.y, 150, 1240)
+    position.x = clampf(position.x, 25.0, 695.0)
+    position.y = clampf(position.y, 150.0, 1240.0)
     fire_timer -= delta
     invulnerable = maxf(0.0, invulnerable - delta)
-    if fire_timer <= 0:
+    if fire_timer <= 0.0:
         _shoot_nearest()
-        fire_timer = 0.48
+        fire_timer = fire_interval
     queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -59,31 +74,37 @@ func _shoot_nearest() -> void:
     for node in get_tree().get_nodes_in_group("enemies"):
         if not is_instance_valid(node):
             continue
-        var d := global_position.distance_to(node.global_position)
-        if d < best:
-            best = d
+        var distance := global_position.distance_to(node.global_position)
+        if distance < best:
+            best = distance
             nearest = node
-    if nearest:
+    if is_instance_valid(nearest):
         var shot: Area2D = PROJECTILE.new()
         shot.global_position = global_position
         shot.direction = global_position.direction_to(nearest.global_position)
+        shot.damage = damage
         get_parent().add_child(shot)
 
 func take_damage(amount: float) -> void:
-    if invulnerable > 0:
+    if invulnerable > 0.0 or dead:
         return
-    health -= amount
-    invulnerable = 0.65
-    if health <= 0:
+    health = maxf(0.0, health - amount)
+    invulnerable = 0.72
+    if health <= 0.0:
+        dead = true
         died.emit()
     queue_redraw()
 
+func heal(amount: float) -> void:
+    health = minf(max_health, health + amount)
+
 func _draw() -> void:
-    var glow := Color(0.10,0.78,1.0,0.12)
-    draw_circle(Vector2.ZERO, 34, glow)
-    draw_circle(Vector2.ZERO, 25, Color("#174c91"))
-    draw_colored_polygon(PackedVector2Array([Vector2(0,-25),Vector2(20,0),Vector2(0,25),Vector2(-20,0)]), Color("#65eaff"))
-    draw_colored_polygon(PackedVector2Array([Vector2(0,-15),Vector2(11,0),Vector2(0,15),Vector2(-11,0)]), Color("#f0fdff"))
-    draw_circle(Vector2(0,-2), 5, Color.WHITE)
-    if invulnerable > 0:
-        draw_arc(Vector2.ZERO, 39, 0, TAU, 48, Color(0.3,0.9,1,0.8), 2.0)
+    var blink := invulnerable > 0.0 and int(Time.get_ticks_msec() / 75) % 2 == 0
+    var body_color := Color("#ffffff") if blink else Color("#65eaff")
+    draw_circle(Vector2.ZERO, 36.0, Color(0.10, 0.78, 1.0, 0.10))
+    draw_circle(Vector2.ZERO, 25.0, Color("#174c91"))
+    draw_colored_polygon(PackedVector2Array([Vector2(0,-25), Vector2(20,0), Vector2(0,25), Vector2(-20,0)]), body_color)
+    draw_colored_polygon(PackedVector2Array([Vector2(0,-15), Vector2(11,0), Vector2(0,15), Vector2(-11,0)]), Color("#f0fdff"))
+    draw_circle(Vector2(0,-2), 5.0, Color.WHITE)
+    if invulnerable > 0.0:
+        draw_arc(Vector2.ZERO, 40.0, 0.0, TAU, 48, Color(0.3,0.9,1,0.8), 2.0)
