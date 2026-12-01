@@ -140,6 +140,7 @@ func _show_level_up() -> void:
     paused = true
     get_tree().paused = true
     var dialog := ConfirmationDialog.new()
+    dialog.process_mode = Node.PROCESS_MODE_ALWAYS
     dialog.title = "LEVEL %d — EVOLUTION" % level
     dialog.dialog_text = "Choose your evolution: restore 35% health and gain +15 maximum health."
     dialog.ok_button_text = "EVOLVE"
