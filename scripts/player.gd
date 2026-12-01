@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
         facing = signf(direction.x)
     move_and_slide()
     position.x = clampf(position.x, 25.0, 695.0)
-    position.y = clampf(position.y, 150.0, 1240.0)
+    position.y = clampf(position.y, 150.0, 1170.0)
     fire_timer -= delta
     invulnerable = maxf(0.0, invulnerable - delta)
     if fire_timer <= 0.0:
