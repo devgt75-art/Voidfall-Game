@@ -27,6 +27,10 @@ func _ready() -> void:
     _make_arena()
     player = PLAYER_SCRIPT.new()
     player.position = Vector2(360, 760)
+    player.damage += float(Profile.damage_level) * 0.25
+    player.max_health += float(Profile.vitality_level) * 10.0
+    player.health = player.max_health
+    player.fire_interval = maxf(0.20, player.fire_interval - float(Profile.rate_level) * 0.025)
     add_child(player)
     player.died.connect(_game_over)
     _make_hud()
