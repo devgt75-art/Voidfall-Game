@@ -2,6 +2,7 @@ extends Control
 
 var pulse := 0.0
 var stars: Array[Vector2] = []
+var sound_button: Button
 
 func _ready() -> void:
     randomize()
@@ -70,6 +71,9 @@ func _build_ui() -> void:
     var how := _make_button("HOW TO PLAY",false)
     how.pressed.connect(_show_help)
     root.add_child(how)
+    sound_button = _make_button("SOUND: ON" if Profile.sound_enabled else "SOUND: OFF",false)
+    sound_button.pressed.connect(_toggle_sound)
+    root.add_child(sound_button)
     var footer := Label.new()
     footer.text = "DRAG TO MOVE   •   WEAPONS AUTO-FIRE"
     footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -96,6 +100,12 @@ func _make_button(caption: String, primary: bool) -> Button:
     button.add_theme_stylebox_override("hover",hover)
     button.add_theme_color_override("font_color",Color("#f2f6ff"))
     return button
+
+func _toggle_sound() -> void:
+    Profile.sound_enabled = not Profile.sound_enabled
+    Profile.save_profile()
+    AudioManager.set_enabled(Profile.sound_enabled)
+    sound_button.text = "SOUND: ON" if Profile.sound_enabled else "SOUND: OFF"
 
 func _show_help() -> void:
     var dialog := AcceptDialog.new()
@@ -139,6 +149,7 @@ func _show_hangar() -> void:
     note.add_theme_font_size_override("font_size",13)
     note.add_theme_color_override("font_color",Color("#aaa3ce"))
     column.add_child(note)
+    window.popup_centered()
 
 func _add_hangar_upgrade(parent: VBoxContainer, window: Window, credits_label: Label, upgrade_id: String, title: String, description: String) -> void:
     var current_level := Profile.upgrade_level(upgrade_id)
