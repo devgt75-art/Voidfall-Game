@@ -11,6 +11,7 @@ var credits: int = 0
 var damage_level: int = 0
 var vitality_level: int = 0
 var rate_level: int = 0
+var sound_enabled: bool = true
 
 func _ready() -> void:
     load_profile()
@@ -28,6 +29,7 @@ func load_profile() -> void:
     damage_level = int(cfg.get_value("upgrades", "damage", 0))
     vitality_level = int(cfg.get_value("upgrades", "vitality", 0))
     rate_level = int(cfg.get_value("upgrades", "rate", 0))
+    sound_enabled = bool(cfg.get_value("settings", "sound_enabled", true))
 
 func record_run(run_score: int, run_kills: int, run_time: float) -> void:
     total_runs += 1
@@ -49,6 +51,7 @@ func save_profile() -> void:
     cfg.set_value("upgrades", "damage", damage_level)
     cfg.set_value("upgrades", "vitality", vitality_level)
     cfg.set_value("upgrades", "rate", rate_level)
+    cfg.set_value("settings", "sound_enabled", sound_enabled)
     cfg.save(SAVE_PATH)
 
 func upgrade_level(upgrade_id: String) -> int:
