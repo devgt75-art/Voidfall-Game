@@ -3,7 +3,7 @@ extends Node2D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 
-var player: CharacterBody2D
+var player: VoidfallPlayer
 var enemies: Array[Node2D] = []
 var elapsed := 0.0
 var spawn_timer := 0.8
@@ -121,7 +121,7 @@ func _bar(tint: Color) -> ProgressBar:
 func _spawn_enemy() -> void:
     if not is_instance_valid(player) or game_finished:
         return
-    var enemy: Node2D = ENEMY_SCRIPT.new()
+    var enemy: VoidfallEnemy = ENEMY_SCRIPT.new()
     var side := randi_range(0,3)
     var spawn_position := Vector2.ZERO
     match side:
