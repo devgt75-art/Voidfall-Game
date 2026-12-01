@@ -59,15 +59,18 @@ func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         dragging = event.pressed
         if event.pressed:
-            touch_target = get_global_mouse_position()
+            touch_target = _screen_to_world(event.position)
     elif event is InputEventScreenDrag:
-        touch_target = get_global_mouse_position()
+        touch_target = _screen_to_world(event.position)
     elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
         dragging = event.pressed
         if event.pressed:
             touch_target = get_global_mouse_position()
     elif event is InputEventMouseMotion and dragging:
         touch_target = get_global_mouse_position()
+
+func _screen_to_world(screen_position: Vector2) -> Vector2:
+    return get_viewport().get_canvas_transform().affine_inverse() * screen_position
 
 func _shoot_nearest() -> void:
     var nearest: Node2D
