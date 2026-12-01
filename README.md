@@ -28,4 +28,4 @@ See [Android export guide](docs/ANDROID_EXPORT.md). A signed release requires a 
 - [Store listing draft](docs/STORE_LISTING.md)
 
 ## Important status
-This repository contains the Godot source project, not a verified signed APK/AAB. The automated workflow is a headless smoke test only. The project still needs a successful Godot import/run, real-device gameplay testing, performance and balance review, final audio/accessibility decisions, store assets, and a signed Android export before it can honestly be called release-ready.
+This repository contains the Godot source project, not a verified signed APK/AAB. The automated workflow runs a headless gameplay smoke test and attempts to produce a downloadable debug APK artifact. Neither is proof of a signed store release. The project still needs a successful Godot import/run, real-device gameplay testing, performance and balance review, final audio/accessibility decisions, store assets, and a signed Android export before it can honestly be called release-ready.
