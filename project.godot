@@ -6,6 +6,9 @@ run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="A neon sci-fi survival roguelite."
 
+[autoload]
+Profile="*res://scripts/profile.gd"
+
 [display]
 window/size/viewport_width=720
 window/size/viewport_height=1280
